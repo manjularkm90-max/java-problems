@@ -1,0 +1,38 @@
+class Solution {
+    public int[][] dp;
+    public int maxCoins(int[] nums) {
+        //Dynamic Programming - Matrix Chain Multiplication
+        int n = nums.length;
+        int[] ballons = new int[n + 2];
+        ballons[0] = 1;
+        ballons[n + 1] = 1;
+        for(int i = 0; i < n; i++){
+            ballons[i + 1] = nums[i];
+        }
+        dp = new int[n + 2][n + 2];
+        for(int[] row: dp){
+            Arrays.fill(row, -1);
+        }
+        return solve(ballons, 1, n);
+    }
+
+    private int solve(int[] ballons, int i, int j){
+        if(i > j){
+            return 0;
+        }
+        if(dp[i][j] != -1){
+            return dp[i][j];
+        }
+
+        int maxCoins = 0;
+        for(int k = i; k <= j; k++){
+            int leftSubproblem = solve(ballons, i, k - 1);
+            int rightSubproblem = solve(ballons, k + 1, j);
+            int currentBurst = ballons[i - 1] * ballons[k] * ballons[j + 1];
+            int totalCoins = leftSubproblem + rightSubproblem + currentBurst;
+            maxCoins = Math.max(maxCoins, totalCoins);
+        }
+        dp[i][j] = maxCoins;
+        return dp[i][j];
+    }
+} 
