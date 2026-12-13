@@ -1,0 +1,27 @@
+class Solution {
+private:
+    void makeSubsets(vector<vector<int>>& allSubsets, vector<int>& subset, vector<int>& nums, int index, int n) {
+        if(index == n) {
+            return;
+        }
+
+        subset.push_back(nums[index]);
+
+        allSubsets.push_back(subset);
+
+        makeSubsets(allSubsets, subset, nums, index + 1, n);
+
+        subset.pop_back();
+
+        makeSubsets(allSubsets, subset, nums, index + 1, n);
+    }
+
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> allSubsets;
+        vector<int> subset;
+        allSubsets.push_back(vector<int>());
+        makeSubsets(allSubsets, subset, nums, 0, nums.size());
+        return allSubsets;
+    }
+};
