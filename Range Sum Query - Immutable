@@ -1,0 +1,45 @@
+class NumArray {
+public:
+vector<int>segmentTree;
+int n;
+vector<int>arr;
+    NumArray(vector<int>& nums) {
+        n = nums.size();
+        arr = nums;
+        segmentTree.resize(4*n,0);
+         BuildsegmentTree(0,0,n-1);
+    }
+    void BuildsegmentTree(int i, int l, int r){
+        if(l==r){
+            segmentTree[i] = arr[l];
+            return;
+        }
+        int mid = (l+r)/2;
+        //left
+        BuildsegmentTree(2*i+1,l,mid);
+        //right
+        BuildsegmentTree(2*i+2,mid+1,r);
+
+        segmentTree[i] = segmentTree[2*i+1] + segmentTree[2*i+2];
+    }
+    int querysum(int start,int end,int i, int l, int r){
+        if(r<start || l>end){
+            return 0;
+        }
+        if(l>=start && r<=end){
+            return segmentTree[i];
+        }
+        int mid = (l+r)/2;
+        return querysum(start,end,2*i+1,l,mid) + querysum(start,end,2*i+2,mid+1,r);
+    }
+    
+    int sumRange(int left, int right) {
+        return querysum(left,right,0,0,n-1);
+    }
+};
+
+/**
+ * Your NumArray object will be instantiated and called as such:
+ * NumArray* obj = new NumArray(nums);
+ * int param_1 = obj->sumRange(left,right);
+ */
