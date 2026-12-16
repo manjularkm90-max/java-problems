@@ -1,0 +1,33 @@
+class Solution {
+private:
+    int solve(vector<int> &nums) {
+        int const n = nums.size();
+        vector<int> preComp(n, 1), sufComp(n, 1);
+        for(int i = 1; i < n; i++) {
+            if(nums[i] >= nums[i - 1]) {
+                preComp[i] = preComp[i - 1] + 1;
+            }
+        }
+
+        for(int i = n - 2; i >= 0; i--) {
+            if(nums[i] <= nums[i + 1]) {
+                sufComp[i] = sufComp[i + 1] + 1;
+            }
+        }
+        int maxi = *max_element(preComp.begin(), preComp.end());
+        maxi = min(maxi + 1, n);
+        for(int i = 1; i + 1 < n; i++) {
+            if(nums[i - 1] <= nums[i + 1]) {
+                //this is the pivot point so if possible connect it
+                maxi = max(maxi, preComp[i - 1] + 1 + sufComp[i + 1]);
+            }
+        }
+        
+        return maxi;
+
+    } 
+public:
+    int longestSubarray(vector<int>& nums) {
+        return solve(nums);
+    }
+};
