@@ -1,0 +1,96 @@
+class Solution {
+public:
+    int dfs(int node, int parent, vector<int>& heights, unordered_map<int, vector<pair<int, int>>>& nodeChild, vector<vector<int>>& adj){
+
+        for(auto& neigh:adj[node]){
+            if(neigh == parent){
+                continue;
+            }
+
+            dfs(neigh, node, heights, nodeChild, adj);
+        }
+
+        // now we will do bottom up
+        for(auto& neigh:adj[node]){
+            if(neigh == parent){
+                continue;
+            }
+
+            heights[node] = max(heights[node], 1 + heights[neigh]);
+            nodeChild[node].push_back({neigh, heights[neigh]});
+        }
+
+        return heights[node];
+    }
+
+    void treeDp(int node, int parent, vector<int>& heights, unordered_map<int, vector<pair<int, int>>>& nodeChild, map<int, vector<int>>& heightNode, vector<vector<int>>& adj){
+        for(auto& neigh:adj[node]){
+            if(neigh == parent){
+                continue;
+            }
+
+            if(heights[neigh] == 0){
+                // this is a leaf node
+                continue;
+
+            }
+            // check if the parent has some max other than me
+
+            int ns = nodeChild[node].size();
+            int foundMax = -1;
+            if(ns > 1){
+                for(int i=0; i<ns; ++i){
+                    if(nodeChild[node][i].first != neigh){
+                        foundMax = max(foundMax, nodeChild[node][i].second);
+                    }
+                }
+            }
+
+
+            heights[neigh] = max(heights[neigh], 2 + foundMax);
+            cout<<heights[neigh]<<neigh<<endl;
+            nodeChild[neigh].push_back({node, foundMax + 1});
+
+            treeDp(neigh, node, heights, nodeChild, heightNode, adj);   
+        }
+
+        heightNode[heights[node]].push_back(node);
+    }
+
+    vector<int> findMinHeightTrees(int n, vector<vector<int>>& edges) {
+        if(n == 2){
+            return {0, 1};
+        }
+        unordered_map<int, vector<pair<int, int>>> nodeChild;
+        vector<int> heights(n, 0);
+        map<int, vector<int>> heightNode;
+        vector<vector<int>> adj(n);
+
+        for(auto& edge:edges){
+            int u = edge[0];
+            int v = edge[1];
+
+            adj[u].push_back(v);
+            adj[v].push_back(u);
+        }
+
+        // first I will find the height of the entire tree and its subtrees using one node as root
+        // alongside I will populate its children heights also for future use
+
+        dfs(0, -1, heights, nodeChild, adj);
+
+        // now we will do rerooting, when I reroot I will check if I am a leaf node that means my height is 0 if that is the case then I am not rerooting
+        // because from there I cannot do any more good rerootings
+        // then I will check the maximum height that I can have is, max(my cuurrent hieght, 2 + max height of the children of my parent except for me)
+        // then I will store that in my heightNode map
+
+        treeDp(0, -1, heights, nodeChild, heightNode, adj);
+
+        auto res = *heightNode.begin();
+
+
+
+        return res.second;
+        
+    }
+};
