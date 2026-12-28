@@ -1,0 +1,15 @@
+class Solution {
+public:
+    int minPatches(vector<int>& nums, int n) {
+        const int sz = nums.size();
+        long res = 0, i = 0, cnt = 1;
+        while(cnt <= n){
+            if(i < sz && nums[i] <= cnt) cnt += nums[i++];
+            else{
+                cnt <<= 1;
+                ++res;
+            }
+        }
+        return res;
+    }
+};
