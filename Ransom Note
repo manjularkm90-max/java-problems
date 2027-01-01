@@ -1,0 +1,17 @@
+class Solution {
+    public boolean canConstruct(String ransomNote, String magazine) {
+        Map<Character,Integer> dictionary = new HashMap<>();
+
+        for (char ch : magazine.toCharArray()) {
+            dictionary.put(ch, dictionary.getOrDefault(ch, 0) + 1);
+        }
+
+        for (char ch : ransomNote.toCharArray()) {
+            if (!dictionary.containsKey(ch) || dictionary.get(ch) <= 0) return false;
+
+            dictionary.put(ch, dictionary.getOrDefault(ch, 0) - 1);
+        }
+
+        return true;
+    }
+}
